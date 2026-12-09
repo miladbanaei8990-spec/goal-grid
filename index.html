@@ -386,13 +386,18 @@ function bankFor(b){const t=S.p[b]||'',ps=allPillars();return ps.find(x=>x.n===t
 function bankActions(b,n){const u=new Set(S.a[b]);return bankFor(b).a.filter(x=>!u.has(x)).slice(0,n)}
 function bankPillars(n){const u=new Set(S.p);return [...new Set(allPillars().map(x=>x.n))].filter(x=>!u.has(x)).slice(0,n)}
 function packLabel(){const p=packOf(S);return S.pack==='gen'?'عمومی':p?(p.n+(S.pack?'':' (خودکار)')):'تشخیص داده نشد'}
-function packMenu(){openMenu('نوع هدف',[{t:'تشخیص خودکار از متن هدف',cls:!S.pack?'sel':'',fn:()=>{S.pack='';changed()}},...PK.map(p=>({t:p.n,cls:S.pack===p.id?'sel':'',fn:()=>{S.pack=p.id;changed()}})),{t:'عمومی (برای هر هدفی)',cls:S.pack==='gen'?'sel':'',fn:()=>{S.pack='gen';changed()}}],false)}
+function applyPack(id){snap();S.pack=id;const p=packOf(S),src=p?p.p:BANK.map(x=>({n:x.n,a:x.a}));
+ S.p=Array(9).fill('');S.a=grid('');S.d=grid(false);S.rem.items=[];S.sample=false;
+ RING.forEach((b,i)=>{const pl=src[i%src.length];S.p[b]=pl.n;RING.forEach((c,j)=>{S.a[b][c]=pl.a[j]||''})});
+ view=4;changed();toast('خانه‌ها با الگوی «'+(p?p.n:'عمومی')+'» پر شد','برگرد',()=>$('undo').click())}
+function packMenu(){openMenu('نوع هدف (خانه‌ها با این الگو از نو پر می‌شوند)',[{t:'تشخیص خودکار از متن هدف',cls:!S.pack?'sel':'',fn:()=>applyPack('')},...PK.map(p=>({t:p.n,cls:S.pack===p.id?'sel':'',fn:()=>applyPack(p.id)})),{t:'عمومی (برای هر هدفی)',cls:S.pack==='gen'?'sel':'',fn:()=>applyPack('gen')}],false)}
 $('packBtn').onclick=packMenu;
 const clean=a=>(Array.isArray(a)?a:[]).map(x=>String(x??'').trim().slice(0,90)).filter(Boolean);
 async function askAI(prompt,tier){if(!ai)return null;try{return await ai.json(prompt,{modelTier:tier||'default'})}catch(e){if(e&&e.code==='not_granted'){ai=null;aiLabel()}else toast('دستیار در دسترس نبود؛ از بانک ایده استفاده شد');return null}}
 const ctxLine=()=>`هدف اصلی کاربر: «${S.goal||'(نامشخص)'}» (موضوع: ${S.topic}).`;
 async function fillAll(){
  if(!S.goal.trim()){toast('اول هدف اصلی را بنویس');$('goal').focus();return}
+ if(RING.every(b=>S.p[b]&&RING.every(c=>S.a[b][c]))){toast('همه‌ی خانه‌ها پرند. برای عوض کردن محتوا از «نوع هدف» یک الگو انتخاب کن');return}
  const chart=S,btn=$('fillAll');btn.disabled=true;btn.textContent='در حال فکر کردن…';snap();let got=false;
  if(ai){const r=await askAI(`تو مربی برنامه‌ریزی هستی و جدول ۹×۹ (ماندالا چارت) می‌سازی. ${ctxLine()}
 وضعیت فعلی ۸ ستون و اقدام‌هایشان (رشته‌ی خالی یعنی خانه‌ی خالی): ${JSON.stringify(RING.map(b=>({ستون:S.p[b],اقدام‌ها:RING.map(c=>S.a[b][c])})))}
