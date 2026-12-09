@@ -150,6 +150,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:v
 .rh i{width:10px;height:10px;border-radius:3px;background:var(--h)}
 .rlist .chk{font-weight:500;min-height:42px}
 .rlist .chk input{accent-color:var(--h)}
+.packrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);padding-bottom:8px}
 #toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--grout);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:92vw;display:flex;gap:12px;align-items:center}
 #toast.show{opacity:1;pointer-events:auto}
 #toast button{background:none;border:0;color:#7fe3dd;font-weight:900;min-height:36px;cursor:pointer}
@@ -188,7 +189,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:v
       <button class="link" id="more" aria-label="گزینه‌ها" style="font-size:24px;font-weight:900">⋯</button>
     </div>
   </div>
-  <div class="goalrow"><label for="goal">هدف اصلی</label><input id="goal" placeholder="مثلاً: راه‌اندازی کسب‌وکار خودم تا پایان سال" maxlength="80" autocomplete="off"></div>
+  <div class="goalrow"><label for="goal">هدف اصلی</label><input id="goal" placeholder="مثلاً: راه‌اندازی کسب‌وکار خودم تا پایان سال" maxlength="80" autocomplete="off"><div class="packrow">نوع هدف: <button class="topic" id="packBtn"><span></span> ▾</button></div></div>
   <div id="bbox">
     <div class="zoombar">
       <button class="btn sm" id="zUp">› خانه‌ی اصلی</button>
@@ -253,6 +254,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:v
 </div>
 <div id="toast" role="status"><span></span><button hidden></button></div>
 
+<script src="packs.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -279,7 +281,7 @@ function blankChart(topic){const t=Date.now();return{id:uid(),topic:topic||'شخ
 function sampleChart(){const s=blankChart('شخصی');s.goal='بهترین نسخه‌ی خودم در سال ۱۴۰۶';s.sample=true;s.pin=true;RING.forEach((b,i)=>{s.p[b]=BANK[i].n;RING.forEach((c,j)=>{if(b===8&&j>0)return;s.a[b][c]=BANK[i].a[j];s.d[b][c]=b!==8&&(i*3+j*5)%7<(i%3+1)})});s.rem={on:true,time:'08:00',items:['1-2','1-5','2-0']};s.log[dkey()]=['1-2'];return s}
 function okChart(s){return !!s&&typeof s.goal==='string'&&Array.isArray(s.p)&&s.p.length===9&&Array.isArray(s.a)&&s.a.length===9&&s.a.every(r=>Array.isArray(r)&&r.length===9)}
 function normChart(s){const b=blankChart();b.id=typeof s.id==='string'&&s.id?s.id.replace(/[^\w-]/g,'').slice(0,40)||uid():uid();b.topic=String(s.topic||'شخصی').slice(0,24);b.pin=!!s.pin;b.created=+s.created||Date.now();b.updated=+s.updated||b.created;b.goal=String(s.goal||'');b.sample=!!s.sample;for(let i=0;i<9;i++){b.p[i]=String(s.p[i]||'');for(let j=0;j<9;j++){b.a[i][j]=String(s.a[i][j]||'');b.d[i][j]=!!(s.d&&s.d[i]&&s.d[i][j])}}
- const KR=/^[0-8]-[0-8]$/,r=s.rem||{};b.rem={on:!!r.on,time:/^\d\d:\d\d$/.test(r.time)?r.time:'08:00',items:Array.isArray(r.items)?[...new Set(r.items.filter(k=>KR.test(k)))]:[]};
+ b.pack=typeof s.pack==='string'?s.pack.slice(0,20):'';const KR=/^[0-8]-[0-8]$/,r=s.rem||{};b.rem={on:!!r.on,time:/^\d\d:\d\d$/.test(r.time)?r.time:'08:00',items:Array.isArray(r.items)?[...new Set(r.items.filter(k=>KR.test(k)))]:[]};
  if(s.log&&typeof s.log==='object')Object.keys(s.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-120).forEach(k=>{if(Array.isArray(s.log[k]))b.log[k]=s.log[k].filter(x=>KR.test(x))});return b}
 function dkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function normLib(r){if(r&&Array.isArray(r.charts))return{charts:r.charts.filter(okChart).map(normChart),topics:Array.isArray(r.topics)?r.topics.map(x=>String(x).slice(0,24)).filter(Boolean).slice(0,40):[]};if(okChart(r))return{charts:[normChart(r)],topics:[]};return null}
@@ -364,7 +366,7 @@ function render(){if(!S)return;
  $('board').innerHTML=blocks.map(b=>`<div class="blk">${[0,1,2,3,4,5,6,7,8].map(c=>cellHTML(b,c)).join('')}</div>`).join('');
  if(view>=0){$('zTitle').textContent=view===4?'هدف و هشت ستون':(S.p[view]||'ستون بی‌نام');$('zTitle').style.color=view===4?'var(--ink)':HUE[view]}
  if(document.activeElement!==$('goal'))$('goal').value=S.goal;
- $('bell').classList.toggle('on',S.rem.on&&remItems(S).length>0);const tb=$('topicBtn');tb.style.setProperty('--tc',tcol(S.topic));tb.lastElementChild.textContent=S.topic;
+ $('bell').classList.toggle('on',S.rem.on&&remItems(S).length>0);$('packBtn').firstElementChild.textContent=packLabel();const tb=$('topicBtn');tb.style.setProperty('--tc',tcol(S.topic));tb.lastElementChild.textContent=S.topic;
  $('meta').textContent=(S.sample?'جدول نمونه · ':'')+'آخرین تغییر: '+when(S.updated);
  const s=stats(S);
  $('plist').innerHTML=RING.map(b=>{const d=RING.filter(c=>S.a[b][c]&&S.d[b][c]).length;
@@ -376,9 +378,16 @@ function snap(){undoStack.push(JSON.stringify(S));if(undoStack.length>30)undoSta
 function changed(){touch();render()}
 
 /* suggestions */
-function bankFor(b){const t=S.p[b]||'';return BANK.find(x=>x.k.some(k=>t.includes(k)))||BANK[RING.indexOf(b)%8]}
+const PK=window.PACKS||[];
+function detectPack(c){const t=((c.goal||'')+' '+(c.topic||'')).toLowerCase();let best=null,sc=0;PK.forEach(p=>{const n=p.k.reduce((m,k)=>{const w=k[0]==='!'?3:1,kk=(w>1?k.slice(1):k).toLowerCase();return m+(t.includes(kk)?w:0)},0);if(n>sc){sc=n;best=p}});return best}
+function packOf(c){if(c.pack==='gen')return null;if(c.pack){const p=PK.find(x=>x.id===c.pack);if(p)return p}return detectPack(c)}
+function allPillars(){const p=packOf(S);return p?[...p.p,...BANK.map(x=>({n:x.n,a:x.a}))]:BANK.map(x=>({n:x.n,a:x.a}))}
+function bankFor(b){const t=S.p[b]||'',ps=allPillars();return ps.find(x=>x.n===t)||ps.find(x=>t&&(x.n.includes(t)||t.includes(x.n)))||BANK.find(x=>x.k.some(k=>t.includes(k)))||ps[RING.indexOf(b)%8]}
 function bankActions(b,n){const u=new Set(S.a[b]);return bankFor(b).a.filter(x=>!u.has(x)).slice(0,n)}
-function bankPillars(n){const u=new Set(S.p);return BANK.map(x=>x.n).filter(x=>!u.has(x)).slice(0,n)}
+function bankPillars(n){const u=new Set(S.p);return [...new Set(allPillars().map(x=>x.n))].filter(x=>!u.has(x)).slice(0,n)}
+function packLabel(){const p=packOf(S);return S.pack==='gen'?'عمومی':p?(p.n+(S.pack?'':' (خودکار)')):'تشخیص داده نشد'}
+function packMenu(){openMenu('نوع هدف',[{t:'تشخیص خودکار از متن هدف',cls:!S.pack?'sel':'',fn:()=>{S.pack='';changed()}},...PK.map(p=>({t:p.n,cls:S.pack===p.id?'sel':'',fn:()=>{S.pack=p.id;changed()}})),{t:'عمومی (برای هر هدفی)',cls:S.pack==='gen'?'sel':'',fn:()=>{S.pack='gen';changed()}}],false)}
+$('packBtn').onclick=packMenu;
 const clean=a=>(Array.isArray(a)?a:[]).map(x=>String(x??'').trim().slice(0,90)).filter(Boolean);
 async function askAI(prompt,tier){if(!ai)return null;try{return await ai.json(prompt,{modelTier:tier||'default'})}catch(e){if(e&&e.code==='not_granted'){ai=null;aiLabel()}else toast('دستیار در دسترس نبود؛ از بانک ایده استفاده شد');return null}}
 const ctxLine=()=>`هدف اصلی کاربر: «${S.goal||'(نامشخص)'}» (موضوع: ${S.topic}).`;
@@ -392,7 +401,7 @@ async function fillAll(){
   if(r&&Array.isArray(r.pillars)){const P=clean(r.pillars);RING.forEach((b,i)=>{if(!chart.p[b]&&P[i])chart.p[b]=P[i];const A=clean(r.actions&&r.actions[i]);let k=0;RING.forEach(c=>{if(!chart.a[b][c]){while(k<A.length&&chart.a[b].includes(A[k]))k++;if(A[k])chart.a[b][c]=A[k++]}})});got=true}}
  btn.disabled=false;btn.textContent='پر کردن خانه‌های خالی';
  if(!got&&chart===S){const P=bankPillars(8);RING.forEach(b=>{if(!S.p[b])S.p[b]=P.shift()||'';const A=bankActions(b,8);RING.forEach(c=>{if(!S.a[b][c]&&A.length)S.a[b][c]=A.shift()})})}
- chart.sample=false;chart.updated=Date.now();save();render();toast(got?'خانه‌های خالی با پیشنهاد دستیار پر شد':'خانه‌های خالی از بانک ایده پر شد');
+ chart.sample=false;chart.updated=Date.now();save();render();const pk=packOf(chart);toast(got?'خانه‌های خالی با پیشنهاد دستیار پر شد':pk?'با الگوی «'+pk.n+'» پر شد':'الگوی مخصوص این هدف پیدا نشد؛ از «نوع هدف» یکی را انتخاب کن');
 }
 async function ideasFor(b,c){const k=kind(b,c),box=$('chips');box.innerHTML='<span class="pcount">در حال آوردن پیشنهاد…</span>';let list=null;
  if(k==='pil'||k==='mid'){if(ai)list=clean(await askAI(`${ctxLine()} ستون‌های فعلی: ${JSON.stringify(RING.map(x=>S.p[x]).filter(Boolean))}. ۶ پیشنهاد متفاوت برای یک ستون (حوزه‌ی کلیدی) دیگر که برای رسیدن به هدف لازم است و تکراری نیست بده، هر کدام حداکثر ۴ کلمه، فارسی. فقط آرایه‌ی JSON از رشته‌ها.`,'quick'));if(!list||!list.length)list=bankPillars(6)}
@@ -443,6 +452,7 @@ $('addTopic').onclick=()=>{const t=$('newTopic').value.trim().slice(0,24);if(!t)
 $('more').onclick=()=>openMenu('گزینه‌ها',[
  {t:S.pin?'برداشتن سنجاق':'سنجاق کردن بالای فهرست',fn:()=>{S.pin=!S.pin;changed()}},
  {t:'یادآور روزانه',fn:openRem},
+ {t:'خالی کردن ستون‌ها و اقدام‌ها (برای پر کردن از نو)',fn:()=>{snap();S.p=Array(9).fill('');S.a=grid('');S.d=grid(false);S.rem.items=[];S.sample=false;view=4;changed();toast('ستون‌ها و اقدام‌ها خالی شد','برگرد',()=>$('undo').click())}},
  {t:'تغییر موضوع',fn:topicMenu},
  {t:'ساخت کپی از این جدول',fn:()=>{const c=normChart(JSON.parse(JSON.stringify(S)));c.id=uid();c.created=c.updated=Date.now();c.pin=false;c.goal=(c.goal||'جدول')+' (کپی)';L.charts.push(c);save();openChart(c.id);toast('کپی ساخته شد')}},
  {t:'برداشتن همه‌ی تیک‌ها (شروع دوباره)',fn:()=>{snap();S.d=grid(false);changed();toast('همه‌ی تیک‌ها برداشته شد','برگرد',()=>$('undo').click())}},
