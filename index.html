@@ -127,7 +127,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:v
 .mlist button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 16px;min-height:50px;font-size:17px;cursor:pointer;text-align:start}
 .mlist button+button{border-top:1px solid var(--line)}
 .mlist button i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
-.mlist button.sel::after{content:"✓";margin-inline-start:auto;color:var(--acc);font-weight:900}
+.mlist button.sel:not(.pitem)::after{content:"✓";margin-inline-start:auto;color:var(--acc);font-weight:900}
 .mlist button.red{color:#d63a3a}
 .newt{display:flex;gap:8px}
 .newt input{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--row);padding:10px 12px;font-size:16px}
@@ -151,6 +151,15 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:v
 .rlist .chk{font-weight:500;min-height:42px}
 .rlist .chk input{accent-color:var(--h)}
 .packrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);padding-bottom:8px}
+.plist{display:flex;flex-direction:column;gap:12px;max-height:56svh;overflow:auto;overscroll-behavior:contain}
+.plist>*{flex:none}
+.pcat{font-weight:900;font-size:15px;color:var(--mute);margin:2px 4px -6px}
+.mlist .pitem{display:block;width:100%;text-align:start;border:0;background:none;padding:10px 16px;min-height:54px;cursor:pointer}
+.pitem+.pitem{border-top:1px solid var(--line)}
+.pitem b{display:block;font-size:17px;font-weight:700}
+.pitem small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem.sel b::after{content:" ✓";color:var(--acc)}
+.pitem:active{background:var(--fill)}
 #toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--grout);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:92vw;display:flex;gap:12px;align-items:center}
 #toast.show{opacity:1;pointer-events:auto}
 #toast button{background:none;border:0;color:#7fe3dd;font-weight:900;min-height:36px;cursor:pointer}
@@ -252,9 +261,20 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:v
     <button class="btn" data-close>تمام</button>
   </div>
 </div>
+<div class="sheet" id="psheet" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pT">
+    <h3 id="pT">نوع هدف</h3>
+    <p class="ctx">۵۰ الگوی رایج. با انتخاب هر الگو، ستون‌ها و اقدام‌ها از نو پر می‌شوند و با «برگرد» قابل برگشت است.</p>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pq" type="search" placeholder="جست‌وجو: زبان، وزن، خانه، سیگار، گیتار…" autocomplete="off"></label>
+    <div class="plist" id="pList"></div>
+    <button class="btn" data-close>بستن</button>
+  </div>
+</div>
 <div id="toast" role="status"><span></span><button hidden></button></div>
 
 <script src="packs.js"></script>
+<script src="packs2.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -379,7 +399,9 @@ function changed(){touch();render()}
 
 /* suggestions */
 const PK=window.PACKS||[];
-function detectPack(c){const t=((c.goal||'')+' '+(c.topic||'')).toLowerCase();let best=null,sc=0;PK.forEach(p=>{const n=p.k.reduce((m,k)=>{const w=k[0]==='!'?3:1,kk=(w>1?k.slice(1):k).toLowerCase();return m+(t.includes(kk)?w:0)},0);if(n>sc){sc=n;best=p}});return best}
+const kwB=' \t\n،,.!؟?«»()\-:؛\u200c';
+function kwHit(t,k){let i=t.indexOf(k);while(i>=0){const a=i===0||kwB.includes(t[i-1]),e=i+k.length,b=e>=t.length||kwB.includes(t[e]);if(a&&(k.length>3||b))return true;i=t.indexOf(k,i+1)}return false}
+function detectPack(c){const t=((c.goal||'')+' '+(c.topic||'')).toLowerCase();let best=null,sc=0;PK.forEach(p=>{const n=p.k.reduce((m,k)=>{const w=k[0]==='!'?3:1,kk=(w>1?k.slice(1):k).toLowerCase();return m+(kwHit(t,kk)?w:0)},0);if(n>sc){sc=n;best=p}});return best}
 function packOf(c){if(c.pack==='gen')return null;if(c.pack){const p=PK.find(x=>x.id===c.pack);if(p)return p}return detectPack(c)}
 function allPillars(){const p=packOf(S);return p?[...p.p,...BANK.map(x=>({n:x.n,a:x.a}))]:BANK.map(x=>({n:x.n,a:x.a}))}
 function bankFor(b){const t=S.p[b]||'',ps=allPillars();return ps.find(x=>x.n===t)||ps.find(x=>t&&(x.n.includes(t)||t.includes(x.n)))||BANK.find(x=>x.k.some(k=>t.includes(k)))||ps[RING.indexOf(b)%8]}
@@ -390,7 +412,17 @@ function applyPack(id){snap();S.pack=id;const p=packOf(S),src=p?p.p:BANK.map(x=>
  S.p=Array(9).fill('');S.a=grid('');S.d=grid(false);S.rem.items=[];S.sample=false;
  RING.forEach((b,i)=>{const pl=src[i%src.length];S.p[b]=pl.n;RING.forEach((c,j)=>{S.a[b][c]=pl.a[j]||''})});
  view=4;changed();toast('خانه‌ها با الگوی «'+(p?p.n:'عمومی')+'» پر شد','برگرد',()=>$('undo').click())}
-function packMenu(){openMenu('نوع هدف (خانه‌ها با این الگو از نو پر می‌شوند)',[{t:'تشخیص خودکار از متن هدف',cls:!S.pack?'sel':'',fn:()=>applyPack('')},...PK.map(p=>({t:p.n,cls:S.pack===p.id?'sel':'',fn:()=>applyPack(p.id)})),{t:'عمومی (برای هر هدفی)',cls:S.pack==='gen'?'sel':'',fn:()=>applyPack('gen')}],false)}
+const nz=t=>String(t||'').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/\s+/g,' ').trim();
+function pItem(p,id,sub){const sel=(S.pack||'')===id;return `<button class="pitem${sel?' sel':''}" data-p="${esc(id)}"><b>${esc(p)}</b><small>${esc(sub)}</small></button>`}
+const pSub=p=>p.p.slice(0,4).map(x=>x.n).join('، ')+'…';
+function renderPacks(){const q=nz($('pq').value),box=$('pList');
+ if(q){const words=q.split(' ');const res=PK.map(p=>{const hay=nz([p.n,p.c,...p.k.map(k=>k.replace('!','')),...p.p.map(x=>x.n)].join(' ')),full=nz(p.n);let sc=0;words.forEach(w=>{if(full.includes(w))sc+=5;else if(hay.includes(w))sc+=2;else if(p.p.some(x=>x.a.some(a=>nz(a).includes(w))))sc+=1;else sc-=10});return[p,sc]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  box.innerHTML=res.length?`<div class="mlist">${res.map(([p])=>pItem(p.n,p.id,p.c+' · '+pSub(p))).join('')}</div>`:`<p class="note" style="text-align:center">الگویی با «${esc($('pq').value)}» پیدا نشد. «عمومی» را انتخاب کن یا جدول را خودت پر کن.</p><div class="mlist">${pItem('عمومی (برای هر هدفی)','gen','۸ حوزه‌ی پایه‌ی رشد شخصی')}</div>`;return}
+ const det=detectPack(S);let h=`<div class="pcat">پیشنهاد برای این هدف</div><div class="mlist">${det?pItem(det.n,det.id,'تشخیص از متن هدف · '+pSub(det)):''}${pItem('تشخیص خودکار از متن هدف','',det?'الان: '+det.n:'الگویی تشخیص داده نشد')}${pItem('عمومی (برای هر هدفی)','gen','۸ حوزه‌ی پایه‌ی رشد شخصی')}</div>`;
+ const cats=[...new Set(PK.map(p=>p.c))];cats.forEach(c=>{h+=`<div class="pcat">${esc(c)}</div><div class="mlist">${PK.filter(p=>p.c===c).map(p=>pItem(p.n,p.id,pSub(p))).join('')}</div>`});box.innerHTML=h}
+function packMenu(){$('pq').value='';renderPacks();const m=$('psheet');m.style.setProperty('--h','#12343b');m.classList.add('open');m.setAttribute('aria-hidden','false');$('pList').scrollTop=0;if(matchMedia('(min-width:700px)').matches)$('pq').focus()}
+$('pq').addEventListener('input',renderPacks);
+$('pList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;closeSheets();applyPack(b.dataset.p)});
 $('packBtn').onclick=packMenu;
 const clean=a=>(Array.isArray(a)?a:[]).map(x=>String(x??'').trim().slice(0,90)).filter(Boolean);
 async function askAI(prompt,tier){if(!ai)return null;try{return await ai.json(prompt,{modelTier:tier||'default'})}catch(e){if(e&&e.code==='not_granted'){ai=null;aiLabel()}else toast('دستیار در دسترس نبود؛ از بانک ایده استفاده شد');return null}}
