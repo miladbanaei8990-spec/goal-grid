@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جدول ۹×۹ اهداف</title>
+<meta name="claude:search" content="A personal 9x9 goal-planning chart app (mandala chart) in Persian, built for iPhone. Charts are archived in a Notes-style list grouped by topic, with search, pinning, dates and a daily reminder card that adds a repeating alert to the phone calendar; each chart has one main goal in the centre, eight pillars and eight actions per pillar, with suggestions from Claude or a built-in idea bank. Everything is stored on the device, with backup to a file.">
+<meta name="theme-color" content="#12343b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="جدول ۹×۹">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: calm, personal, an iPhone notes app for goals
+   IDEA a Notes-style archive of glazed tile panels: list of charts, each opens to 81 tiles in dark grout
+   PICTURE list: a mini mosaic thumbnail per chart; chart: the 9x9 board full width
+   COLOUR iOS grouped grey ground, white rows, grout #12343b, turquoise goal, eight glaze colours
+   TYPE Vazirmatn 900 large titles, Vazirmatn text
+   LAYOUT phone first: large title, search, topic chips, inset list, bottom toolbar; chart: top bar, goal, board, tools, progress */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000000);--row:light-dark(#ffffff,#1c1c1e);--ink:light-dark(#111b1d,#f2f5f5);--mute:light-dark(#6c7779,#98a2a3);--line:light-dark(#dcdfe2,#2f3335);--grout:#12343b;--goal:#11a39d;--acc:light-dark(#0d8a85,#3cc8c1);--cell:light-dark(#ffffff,#15282c);--fill:light-dark(#e6e7eb,#2a2c2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Vazirmatn,-apple-system,Tahoma,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.scr{max-width:820px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 90px) max(16px,env(safe-area-inset-left,0px))}
+[hidden]{display:none!important}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.link{background:none;border:0;color:var(--acc);font-size:17px;font-weight:500;min-height:44px;min-width:44px;padding:0 4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.link:focus-visible,.btn:focus-visible,.cell:focus-visible,.nrow:focus-visible,.chipt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-weight:900;font-size:clamp(32px,8vw,40px);line-height:1.1;margin:4px 0 10px;letter-spacing:-.01em}
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 12px;min-height:40px}
+.search svg{flex:none;opacity:.55}
+.search input{flex:1;border:0;background:transparent;outline:none;font-size:17px;padding:8px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chipt{flex:none;border:0;border-radius:18px;padding:6px 14px;min-height:36px;background:var(--row);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.chipt.on{background:var(--grout);color:#fff}
+.chipt small{font-weight:500;opacity:.7;margin-inline-start:4px;font-size:13px}
+.sec{font-weight:900;font-size:20px;margin:18px 4px 8px}
+.group{background:var(--row);border-radius:14px;overflow:hidden}
+.nrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:start;padding:10px 14px;cursor:pointer;position:relative}
+.nrow+.nrow::before{content:"";position:absolute;top:0;inset-inline-start:74px;inset-inline-end:0;border-top:1px solid var(--line)}
+.nrow:active{background:var(--fill)}
+.thumb{width:48px;height:48px;border-radius:9px;background:var(--grout);padding:3px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.thumb i{border-radius:2px;background:var(--h);opacity:var(--o)}
+.nt{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns b{font-weight:500;color:var(--ink);margin-inline-end:6px}
+.pct{font-size:14px;font-weight:700;color:var(--acc);white-space:nowrap}
+.pin{color:#d38a1f}
+.empty{text-align:center;color:var(--mute);padding:48px 16px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.btool{position:fixed;inset-inline:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:4px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px)}
+.btool div{max-width:820px;margin:0 auto;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.btool span{font-size:13px;color:var(--mute)}
+.card{background:var(--row);border-radius:14px;padding:14px 16px;margin-top:14px}
+.card h2{font-size:18px;margin:0 0 8px;font-weight:900}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--fill);cursor:pointer;font-weight:700;font-size:15px}
+.btn.pri{background:var(--goal);color:#fff}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--cell);padding:10px;font-size:16px;resize:vertical}
+.topic{background:var(--fill);border:0;border-radius:16px;padding:4px 12px;min-height:34px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.topic i{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.goalrow{background:var(--row);border-radius:14px;padding:6px 14px;margin:8px 0 12px}
+.goalrow label{display:block;font-size:13px;font-weight:700;color:var(--acc);padding-top:4px}
+#goal{width:100%;border:0;background:transparent;font-size:20px;font-weight:900;padding:2px 0 8px;outline:none}
+.meta{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
+.zoombar{display:none;align-items:center;gap:8px;margin-bottom:8px;min-height:44px}
+.zoomed .zoombar{display:flex}
+.zoombar b{flex:1;font-size:19px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{font-size:14px;color:var(--mute);text-align:center;margin:10px 0 0}
+#board.anim{animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:.3}}
+@media(prefers-reduced-motion:reduce){#board.anim{animation:none}}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--grout);padding:5px;border-radius:14px;width:100%;max-width:640px;margin-inline:auto}
+.blk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.zoomed #board{grid-template-columns:minmax(0,1fr);max-width:520px}
+.zoomed .blk{gap:5px}
+.cell{aspect-ratio:1;border:0;border-radius:4px;padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-size:clamp(9.5px,1.55vw,13px);line-height:1.35;font-weight:500;background:color-mix(in srgb,var(--h) 15%,var(--cell))}
+.cell span{display:-webkit-box;-webkit-line-clamp:3;max-height:100%;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cell.pil{background:var(--h);color:#fff;font-weight:700}
+.cell .pc{position:absolute;bottom:6px;inset-inline:0;font-size:13px;font-weight:500;opacity:.85}
+.cell.mid{background:color-mix(in srgb,var(--h) 34%,var(--cell));font-weight:700}
+.cell.goal{background:var(--goal);color:#fff;font-weight:900}
+.cell.empty span{opacity:.45;font-size:1.4em;font-weight:400}
+.cell.done{background:color-mix(in srgb,var(--h) 42%,var(--cell))}
+.cell.done span{opacity:.8}
+.cell.done::after{content:"✓";position:absolute;top:0;inset-inline-start:2px;font-weight:900;color:var(--h);font-size:.9em;line-height:1.2}
+.zoomed .cell{font-size:clamp(14px,3.8vw,17px);border-radius:8px;padding:8px}
+.zoomed .cell span{-webkit-line-clamp:6}
+@media(max-width:600px){.cell span{-webkit-line-clamp:2}.zoomed .cell span{-webkit-line-clamp:5}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.total{display:flex;align-items:center;gap:14px}
+.total b{font-size:44px;font-weight:900;line-height:1;color:var(--acc)}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--h)}
+.pname{background:none;border:0;padding:0;text-align:start;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px}
+.pcount{font-size:14px;color:var(--mute);white-space:nowrap}
+.bar{grid-column:2/4;height:7px;border-radius:9px;background:color-mix(in srgb,var(--h) 18%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--h);border-radius:9px;transition:width .4s}
+.ai{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.ai i{width:8px;height:8px;border-radius:50%;background:#aab}
+.ai.on i{background:#21b36a}
+.sheet{position:fixed;inset:0;display:none;z-index:20}
+.sheet.open{display:block}
+.scrim{position:absolute;inset:0;background:#0007}
+.panel{position:absolute;inset-inline:0;bottom:0;margin:0 auto;max-width:560px;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;max-height:88svh;overflow:auto;border-top:6px solid var(--h,var(--goal));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.panel,.bar i{animation:none;transition:none}}
+.panel h3{margin:0;font-size:19px;font-weight:900}
+.ctx{margin:0;font-size:14px;color:var(--mute)}
+#ed{min-height:84px;font-size:17px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--goal)}
+.ideas{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid color-mix(in srgb,var(--h,var(--goal)) 50%,transparent);background:color-mix(in srgb,var(--h,var(--goal)) 10%,var(--bg));border-radius:20px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:15px;text-align:start}
+.mlist{background:var(--row);border-radius:14px;overflow:hidden}
+.mlist button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0 16px;min-height:50px;font-size:17px;cursor:pointer;text-align:start}
+.mlist button+button{border-top:1px solid var(--line)}
+.mlist button i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
+.mlist button.sel::after{content:"✓";margin-inline-start:auto;color:var(--acc);font-weight:900}
+.mlist button.red{color:#d63a3a}
+.newt{display:flex;gap:8px}
+.newt input{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--row);padding:10px 12px;font-size:16px}
+.today{background:var(--row);border-radius:14px;padding:14px 16px;margin-top:14px;border-inline-start:5px solid var(--goal)}
+.thead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.thead h2{margin:0;font-size:20px;font-weight:900}
+.tg{margin-top:10px}
+.tgoal{background:none;border:0;padding:0;text-align:start;cursor:pointer;font-size:14px;color:var(--mute);min-height:30px;display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgoal b{color:var(--ink);font-weight:700}
+.tit{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line);cursor:pointer;font-size:16px}
+.tit input{width:22px;height:22px;flex:none;accent-color:var(--h)}
+.tit i{width:10px;height:10px;border-radius:3px;background:var(--h);flex:none}
+.tit.ok span{color:var(--mute);text-decoration:line-through}
+.streak{font-size:13px;font-weight:700;color:#c25a32;white-space:nowrap}
+.bell.on{color:#d38a1f}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;min-height:48px;background:var(--row);border-radius:12px;padding:4px 14px}
+.trow input{font-size:17px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)}
+.rlist{background:var(--row);border-radius:14px;padding:4px 14px;max-height:42svh;overflow:auto}
+.rh{display:flex;align-items:center;gap:8px;font-weight:900;padding-top:10px;color:var(--h)}
+.rh i{width:10px;height:10px;border-radius:3px;background:var(--h)}
+.rlist .chk{font-weight:500;min-height:42px}
+.rlist .chk input{accent-color:var(--h)}
+#toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--grout);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:92vw;display:flex;gap:12px;align-items:center}
+#toast.show{opacity:1;pointer-events:auto}
+#toast button{background:none;border:0;color:#7fe3dd;font-weight:900;min-height:36px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<section id="vList" class="scr">
+  <div class="tbar"><span class="ai" id="aiState"><i></i><span>بانک ایده‌ی داخلی</span></span><button class="link" id="mkTop">جدید</button></div>
+  <h1>جدول‌ها</h1>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="جست‌وجو در هدف‌ها و اقدام‌ها" autocomplete="off"></label>
+  <div id="today"></div>
+  <div class="chips" id="tChips"></div>
+  <div id="lists"></div>
+  <div class="card">
+    <h2>پشتیبان کل بایگانی</h2>
+    <p class="note">همه‌چیز فقط روی همین گوشی ذخیره می‌شود، بدون سرور. هر چند وقت یک بار فایل پشتیبان بگیر و در Files یا iCloud نگه دار.</p>
+    <div class="row">
+      <button class="btn sm" id="exp">ذخیره‌ی فایل پشتیبان</button>
+      <button class="btn sm" id="impB">بازگردانی از فایل</button>
+      <input type="file" id="impF" accept=".json,application/json,text/plain" hidden>
+    </div>
+    <details style="margin-top:10px"><summary class="note" style="cursor:pointer">انتقال با متن (کپی و چسباندن)</summary>
+      <textarea id="bk" spellcheck="false" style="direction:ltr;font-size:13px;height:90px;margin-top:8px"></textarea>
+      <div class="row"><button class="btn sm" id="bkCopy">کپی</button><button class="btn sm" id="bkLoad">بازگردانی از متن</button></div>
+    </details>
+  </div>
+</section>
+
+<section id="vChart" class="scr" hidden>
+  <div class="tbar">
+    <button class="link" id="back">‹ جدول‌ها</button>
+    <div style="display:flex;gap:4px;align-items:center">
+      <button class="link bell" id="bell" aria-label="یادآور روزانه"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+      <button class="topic" id="topicBtn"><i></i><span></span></button>
+      <button class="link" id="more" aria-label="گزینه‌ها" style="font-size:24px;font-weight:900">⋯</button>
+    </div>
+  </div>
+  <div class="goalrow"><label for="goal">هدف اصلی</label><input id="goal" placeholder="مثلاً: راه‌اندازی کسب‌وکار خودم تا پایان سال" maxlength="80" autocomplete="off"></div>
+  <div id="bbox">
+    <div class="zoombar">
+      <button class="btn sm" id="zUp">› خانه‌ی اصلی</button>
+      <button class="btn sm" id="zPrev" aria-label="ستون قبلی">→</button>
+      <b id="zTitle"></b>
+      <button class="btn sm" id="zNext" aria-label="ستون بعدی">←</button>
+    </div>
+    <div id="board" role="grid" aria-label="جدول ۹ در ۹"></div>
+    <p class="hint" id="zHint"></p>
+    <p class="meta" id="meta"></p>
+    <div class="tools">
+      <button class="btn pri" id="fillAll">پر کردن خانه‌های خالی</button>
+      <button class="btn" id="zoomOut">نمای کامل ۸۱ خانه</button>
+      <button class="btn" id="undo" disabled>برگرد</button>
+    </div>
+  </div>
+  <div class="card"><div class="total"><b id="tot">۰٪</b><span id="totTxt" class="pcount"></span></div></div>
+  <div class="card"><h2>هشت ستون</h2><div id="plist"></div><p class="note">روی نام هر ستون بزن تا هشت اقدامش باز شود.</p></div>
+</section>
+
+<div class="btool" id="btool"><div><span></span><span id="cnt"></span><button class="link" id="mk" aria-label="جدول جدید"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div></div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h3 id="shT"></h3>
+    <p class="ctx" id="shC"></p>
+    <textarea id="ed" maxlength="90" placeholder="بنویس…"></textarea>
+    <label class="chk" id="doneRow"><input type="checkbox" id="done"> انجام شد</label>
+    <label class="chk" id="remRow"><input type="checkbox" id="remChk"> هر روز یادآوری شود</label>
+    <div class="row" style="margin:0">
+      <button class="btn sm" id="ideas">پیشنهاد بده</button>
+      
+      <button class="btn sm" id="clr">پاک کردن</button>
+    </div>
+    <div class="ideas" id="chips"></div>
+    <button class="btn pri" data-close>تمام</button>
+  </div>
+</div>
+
+<div class="sheet" id="msheet" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mT">
+    <h3 id="mT"></h3>
+    <div class="mlist" id="mList"></div>
+    <div class="newt" id="newT"><input id="newTopic" placeholder="موضوع تازه…" maxlength="24"><button class="btn sm" id="addTopic">افزودن</button></div>
+    <button class="btn" data-close>بستن</button>
+  </div>
+</div>
+<div class="sheet" id="rsheet" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="rT">
+    <h3 id="rT">یادآور روزانه</h3>
+    <p class="ctx">کارهایی را که باید هر روز انجام شوند انتخاب کن. در کارت «امروز» صفحه‌ی اول تیک می‌خورند و فردا دوباره خالی می‌شوند.</p>
+    <label class="chk"><input type="checkbox" id="rOn"> یادآور این جدول روشن باشد</label>
+    <label class="trow">ساعت یادآوری <input type="time" id="rTime" value="08:00"></label>
+    <div class="rlist" id="rList"></div>
+    <button class="btn pri" id="rCal">افزودن به تقویم آیفون</button>
+    <p class="note">یک فایل تقویم ساخته می‌شود. بازش کن و «Add All» را بزن؛ تقویم خود آیفون هر روز سر همین ساعت با اعلان یادت می‌اندازد، بدون سرور. اگر بعداً کارها یا ساعت را عوض کردی، رویداد قبلی را از تقویم پاک کن و دوباره این دکمه را بزن.</p>
+    <button class="btn" data-close>تمام</button>
+  </div>
+</div>
+<div id="toast" role="status"><span></span><button hidden></button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIB='mandala81.lib.v1',OLD='mandala81.v1';
+const RING=[0,1,2,5,8,7,6,3];
+const HUE={0:'#2f62b8',1:'#d38a1f',2:'#c4364c',3:'#23866b',5:'#7a4c9c',6:'#c25a32',7:'#4a5fae',8:'#6b9a2f',4:'#11a39d'};
+const TCOL=['#11a39d','#2f62b8','#c4364c','#d38a1f','#7a4c9c','#23866b','#c25a32','#4a5fae','#6b9a2f'];
+const PRESET=['شخصی','کار','سلامت','مالی','تحصیل','خانواده'];
+const BANK=[
+ {n:'مهارت و دانش',k:['مهارت','دانش','یاد','آموز','کتاب','علم','تخصص','درس'],a:['روزی ۳۰ دقیقه مطالعه‌ی تخصصی','ماهی یک کتاب مرتبط','یک دوره‌ی آنلاین کامل','یادداشت‌برداری از هر درس','پیدا کردن یک منتور','تمرین عملی هفتگی','آموزش دادن به دیگران','ساخت یک پروژه‌ی نمونه','شرکت در یک کارگاه','مرور هفتگی آموخته‌ها']},
+ {n:'سلامت جسم',k:['سلامت','جسم','ورزش','بدن','تناسب','خواب','تغذیه','وزن'],a:['خواب منظم ۷ تا ۸ ساعت','۳ جلسه ورزش در هفته','روزی ۸ لیوان آب','روزی ۸۰۰۰ قدم','حذف نوشابه و قند اضافه','صبحانه‌ی کامل هر روز','چکاپ سالانه','۱۰ دقیقه کشش صبحگاهی','شام سبک تا ساعت ۹','کمتر نشستن، بیشتر راه رفتن']},
+ {n:'ذهن و انگیزه',k:['ذهن','انگیزه','روان','آرامش','تمرکز','اعتماد','نگرش'],a:['۱۰ دقیقه مدیتیشن روزانه','نوشتن ۳ شکرگزاری در روز','دفترچه‌ی افکار شبانه','مرور هدف هر صبح','کم کردن شبکه‌های اجتماعی','جشن گرفتن پیشرفت‌های کوچک','گفت‌وگوی مثبت با خود','یک روز استراحت کامل در هفته','فاصله از آدم‌های منفی','تصویرسازی موفقیت']},
+ {n:'مدیریت زمان',k:['زمان','برنامه','نظم','بهره','وقت'],a:['برنامه‌ریزی شب قبل','سه کار مهم هر روز','بلوک‌های زمانی بی‌مزاحمت','بیداری ساعت ۶ صبح','خاموش کردن اعلان‌ها','مرور هفتگی جمعه‌ها','«نه» به کارهای غیرضروری','سخت‌ترین کار اول صبح','ثبت زمان‌های هدررفته','یک تقویم برای همه‌چیز']},
+ {n:'مالی و منابع',k:['مالی','پول','درآمد','پس‌انداز','سرمایه','بودجه','منابع'],a:['ثبت همه‌ی خرج‌ها','پس‌انداز ۲۰٪ درآمد','بودجه‌ی ماهانه','صندوق اضطراری ۶ ماهه','یک منبع درآمد جدید','حذف خریدهای احساسی','آموزش سرمایه‌گذاری','تسویه‌ی بدهی‌ها','بررسی ماهانه‌ی دارایی','سرمایه‌گذاری منظم ماهانه']},
+ {n:'روابط و حمایت',k:['رابطه','روابط','خانواده','دوست','شبکه','حمایت','همسر'],a:['شام هفتگی با خانواده','تماس هفتگی با یک دوست','عضویت در گروه هم‌هدف','گوش دادن بی‌قضاوت','کمک به یک نفر در هفته','آشنایی با افراد موفق حوزه','یک همراه برای پیگیری هدف','قدردانی از اطرافیان','حل اختلاف‌های قدیمی','وقت باکیفیت بدون گوشی']},
+ {n:'عادت‌های روزانه',k:['عادت','روزانه','روتین','صبح'],a:['روتین صبحگاهی ثابت','مرتب کردن تخت هر صبح','روزی ۱۰ صفحه مطالعه','قانون دو دقیقه','چک‌لیست عادت روزانه','زنجیره‌ی روزها را نشکن','خواب بدون گوشی','میز کار مرتب','پیاده‌روی بعد از ناهار','آماده کردن وسایل فردا']},
+ {n:'سنجش و بازخورد',k:['سنجش','بازخورد','پیگیری','ارزیابی','نتیجه','معیار'],a:['معیار عددی برای هر ستون','مرور ماهانه‌ی این جدول','گزارش هفتگی به خودم','بازخورد از یک فرد مطمئن','ثبت پیشرفت در نمودار','اصلاح برنامه هر فصل','تعیین نقطه‌های عطف','پاداش برای هر مرحله','تحلیل شکست بدون سرزنش','مقایسه با خودِ دیروز']}
+];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const grid=v=>Array.from({length:9},()=>Array(9).fill(v));
+function blankChart(topic){const t=Date.now();return{id:uid(),topic:topic||'شخصی',pin:false,created:t,updated:t,goal:'',p:Array(9).fill(''),a:grid(''),d:grid(false),sample:false,rem:{on:false,time:'08:00',items:[]},log:{}}}
+function sampleChart(){const s=blankChart('شخصی');s.goal='بهترین نسخه‌ی خودم در سال ۱۴۰۶';s.sample=true;s.pin=true;RING.forEach((b,i)=>{s.p[b]=BANK[i].n;RING.forEach((c,j)=>{if(b===8&&j>0)return;s.a[b][c]=BANK[i].a[j];s.d[b][c]=b!==8&&(i*3+j*5)%7<(i%3+1)})});s.rem={on:true,time:'08:00',items:['1-2','1-5','2-0']};s.log[dkey()]=['1-2'];return s}
+function okChart(s){return !!s&&typeof s.goal==='string'&&Array.isArray(s.p)&&s.p.length===9&&Array.isArray(s.a)&&s.a.length===9&&s.a.every(r=>Array.isArray(r)&&r.length===9)}
+function normChart(s){const b=blankChart();b.id=typeof s.id==='string'&&s.id?s.id.replace(/[^\w-]/g,'').slice(0,40)||uid():uid();b.topic=String(s.topic||'شخصی').slice(0,24);b.pin=!!s.pin;b.created=+s.created||Date.now();b.updated=+s.updated||b.created;b.goal=String(s.goal||'');b.sample=!!s.sample;for(let i=0;i<9;i++){b.p[i]=String(s.p[i]||'');for(let j=0;j<9;j++){b.a[i][j]=String(s.a[i][j]||'');b.d[i][j]=!!(s.d&&s.d[i]&&s.d[i][j])}}
+ const KR=/^[0-8]-[0-8]$/,r=s.rem||{};b.rem={on:!!r.on,time:/^\d\d:\d\d$/.test(r.time)?r.time:'08:00',items:Array.isArray(r.items)?[...new Set(r.items.filter(k=>KR.test(k)))]:[]};
+ if(s.log&&typeof s.log==='object')Object.keys(s.log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-120).forEach(k=>{if(Array.isArray(s.log[k]))b.log[k]=s.log[k].filter(x=>KR.test(x))});return b}
+function dkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function normLib(r){if(r&&Array.isArray(r.charts))return{charts:r.charts.filter(okChart).map(normChart),topics:Array.isArray(r.topics)?r.topics.map(x=>String(x).slice(0,24)).filter(Boolean).slice(0,40):[]};if(okChart(r))return{charts:[normChart(r)],topics:[]};return null}
+
+let L,S=null,view=-1,cur=null,undoStack=[],ai=null,filt='همه',dl=null;
+
+function loadLib(hot){const h=hot&&normLib(hot);if(h&&h.charts.length)return h;
+ try{const r=normLib(JSON.parse(localStorage.getItem(LIB)));if(r)return r}catch(e){}
+ try{const o=JSON.parse(localStorage.getItem(OLD));if(okChart(o)){const c=normChart(o);c.topic='شخصی';return{charts:[c],topics:[]}}}catch(e){}
+ return{charts:[sampleChart()],topics:[]}}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LIB,JSON.stringify(L))}catch(e){toast('ذخیره نشد؛ فایل پشتیبان بگیر')}},200)}
+function touch(){if(S)S.updated=Date.now();save()}
+let tt;function toast(t,act,fn){const e=$('toast');e.firstElementChild.textContent=t;const b=e.lastElementChild;b.hidden=!act;b.textContent=act||'';b.onclick=()=>{e.classList.remove('show');fn&&fn()};e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),act?5000:2600)}
+
+const topics=()=>{const set=[...PRESET,...L.topics];L.charts.forEach(c=>{if(!set.includes(c.topic))set.push(c.topic)});return set};
+const tcol=t=>{const i=topics().indexOf(t);return TCOL[(i<0?0:i)%TCOL.length]};
+function gt(c,b,x){if(b===4&&x===4)return c.goal;if(b===4)return c.p[x];if(x===4)return c.p[b];return c.a[b][x]}
+function st(b,x,v){if(b===4&&x===4)S.goal=v;else if(b===4)S.p[x]=v;else if(x===4)S.p[b]=v;else S.a[b][x]=v}
+const stats=c=>{let dn=0,filled=0;for(let b=0;b<9;b++)for(let x=0;x<9;x++){if(gt(c,b,x))filled++;if(b!==4&&x!==4&&c.a[b][x]&&c.d[b][x])dn++}return{dn,filled,pct:Math.round(dn/64*100)}};
+const kind=(b,c)=>b===4&&c===4?'goal':b===4?'pil':c===4?'mid':'act';
+const hueOf=(b,c)=>b===4?HUE[c]:HUE[b];
+function when(t){const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return'دیروز';return d.toLocaleDateString('fa-IR',{month:'long',day:'numeric'})}
+function bucket(t){const n=new Date();n.setHours(0,0,0,0);if(t>=n.getTime())return'امروز';const diff=(n-t)/864e5;if(diff<7)return'۷ روز گذشته';if(diff<30)return'۳۰ روز گذشته';return'قبل‌تر'}
+
+/* list */
+const remItems=c=>c.rem.items.filter(k=>{const[b,x]=k.split('-').map(Number);return b!==4&&x!==4&&c.a[b][x]});
+function streak(c){const it=remItems(c);if(!it.length)return 0;const full=k=>{const l=c.log[k]||[];return it.every(x=>l.includes(x))};const d=new Date();let n=0;if(!full(dkey(d)))d.setDate(d.getDate()-1);while(full(dkey(d))&&n<999){n++;d.setDate(d.getDate()-1)}return n}
+function renderToday(){const cs=L.charts.filter(c=>c.rem.on&&remItems(c).length).sort((a,b)=>a.rem.time.localeCompare(b.rem.time));const box=$('today');
+ if(!cs.length){box.innerHTML='';return}const t=dkey();let all=0,dn=0;
+ const body=cs.map(c=>{const l=c.log[t]||[],st=streak(c);return `<div class="tg"><button class="tgoal" data-open="${esc(c.id)}"><b>${esc(c.goal||'جدول بی‌عنوان')}</b> · ساعت ${fa(+c.rem.time.slice(0,2))}:${c.rem.time.slice(3).replace(/\d/g,d=>fa(d))}${st?` · <span class="streak">${fa(st)} روز پشت سر هم</span>`:''}</button>`+
+  remItems(c).map(k=>{const[b,x]=k.split('-').map(Number),ok=l.includes(k);all++;if(ok)dn++;return `<label class="tit${ok?' ok':''}" style="--h:${HUE[b]}"><input type="checkbox" data-c="${esc(c.id)}" data-k="${k}"${ok?' checked':''}><i></i><span>${esc(c.a[b][x])}</span></label>`}).join('')+'</div>'}).join('');
+ box.innerHTML=`<div class="today"><div class="thead"><h2>امروز</h2><span class="pcount">${fa(dn)} از ${fa(all)} انجام شد</span></div>${body}</div>`}
+$('today').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const c=L.charts.find(x=>x.id===i.dataset.c);if(!c)return;const t=dkey(),l=c.log[t]=(c.log[t]||[]).filter(x=>x!==i.dataset.k);if(i.checked)l.push(i.dataset.k);
+ const ks=Object.keys(c.log).sort();while(ks.length>120)delete c.log[ks.shift()];save();renderToday();
+ if(i.checked&&remItems(c).every(k=>l.includes(k)))toast('همه‌ی کارهای امروزِ «'+(c.goal||'جدول')+'» انجام شد. آفرین!')});
+$('today').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openChart(b.dataset.open)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S&&L)renderList()});
+function renderList(){renderToday();
+ const q=$('q').value.trim(),ts=topics(),counts={};L.charts.forEach(c=>counts[c.topic]=(counts[c.topic]||0)+1);
+ const shown=['همه',...ts.filter(t=>counts[t])];if(!shown.includes(filt))filt='همه';
+ $('tChips').innerHTML=shown.map(t=>`<button class="chipt${t===filt?' on':''}" data-t="${esc(t)}">${esc(t)}<small>${fa(t==='همه'?L.charts.length:counts[t])}</small></button>`).join('');
+ let cs=L.charts.filter(c=>filt==='همه'||c.topic===filt);
+ if(q)cs=cs.filter(c=>[c.goal,c.topic,...c.p,...c.a.flat()].some(x=>x&&x.includes(q)));
+ cs.sort((a,b)=>b.updated-a.updated);
+ const groups=[],add=(n,arr)=>arr.length&&groups.push([n,arr]);
+ add('سنجاق‌شده',cs.filter(c=>c.pin));
+ ['امروز','۷ روز گذشته','۳۰ روز گذشته','قبل‌تر'].forEach(n=>add(n,cs.filter(c=>!c.pin&&bucket(c.updated)===n)));
+ $('lists').innerHTML=groups.length?groups.map(([n,arr])=>`<div class="sec">${n}</div><div class="group">${arr.map(rowHTML).join('')}</div>`).join(''):
+  `<div class="empty"><b>${q?'چیزی پیدا نشد':'هنوز جدولی نداری'}</b>${q?'عبارت دیگری را جست‌وجو کن.':'با دکمه‌ی «جدید» اولین هدفت را بنویس.'}</div>`;
+ $('cnt').textContent=fa(L.charts.length)+' جدول';
+ $('bk').value=JSON.stringify(L);
+}
+function rowHTML(c){const s=stats(c);
+ const th=[0,1,2,3,4,5,6,7,8].map(b=>{let f=0,dn=0;for(let x=0;x<9;x++){if(gt(c,b,x))f++;if(b!==4&&x!==4&&c.d[b][x])dn++}const o=b===4?(c.goal?1:.35):(f>1?.5+dn/8*.5:.18);return`<i style="--h:${HUE[b]};--o:${o.toFixed(2)}"></i>`}).join('');
+ return `<button class="nrow" data-id="${esc(c.id)}"><span class="thumb">${th}</span><span><div class="nt">${c.pin?'<span class="pin">● </span>':''}${esc(c.goal||'جدول بی‌عنوان')}</div><div class="ns"><b>${when(c.updated)}</b>${esc(c.topic)} · ${fa(s.filled)} از ${fa(81)} خانه</div></span><span class="pct">${fa(s.pct)}٪</span></button>`}
+$('tChips').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){filt=t.dataset.t;renderList()}});
+$('q').addEventListener('input',renderList);
+$('lists').addEventListener('click',e=>{const r=e.target.closest('.nrow');if(r)openChart(r.dataset.id)});
+function newChart(){const c=blankChart(filt!=='همه'?filt:'شخصی');L.charts.push(c);save();openChart(c.id);setTimeout(()=>$('goal').focus(),60)}
+$('mk').onclick=newChart;$('mkTop').onclick=newChart;
+
+/* routing */
+function openChart(id,noHash){const c=L.charts.find(x=>x.id===id);if(!c){showList();return}
+ S=c;view=4;undoStack=[];$('undo').disabled=true;$('vList').hidden=true;$('vChart').hidden=false;$('btool').hidden=true;render();scrollTo(0,0);
+ if(!noHash&&location.hash!=='#c-'+id)location.hash='c-'+id}
+function showList(){if(S&&!stats(S).filled){L.charts=L.charts.filter(x=>x!==S);save()}
+ S=null;cur=null;$('vChart').hidden=true;$('vList').hidden=false;$('btool').hidden=false;renderList();
+ if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('c-'))openChart(h.slice(2),true);else if(S)showList()}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{location.hash='';showList()};
+
+/* chart */
+function cellHTML(b,c){const k=kind(b,c),t=gt(S,b,c),done=k==='act'&&S.d[b][c];
+ return `<button class="cell${k==='act'?'':' '+k}${t?'':' empty'}${done?' done':''}" style="--h:${hueOf(b,c)}" data-b="${b}" data-c="${c}" aria-label="${esc(t||'خانه‌ی خالی')}"><span>${t?esc(t):'+'}</span>${k==='pil'&&view===4?`<small class="pc">${fa(RING.filter(x=>S.a[c][x]&&S.d[c][x]).length)}/${fa(8)}</small>`:''}</button>`}
+function render(){if(!S)return;
+ $('bbox').classList.toggle('zoomed',view>=0);$('zoomOut').textContent=view<0?'نمای ۹ خانه‌ی اصلی':'نمای کامل ۸۱ خانه';
+ $('zUp').hidden=view===4;$('zPrev').hidden=$('zNext').hidden=view===4;
+ $('zHint').textContent=view<0?'روی هر بلوک بزن تا بزرگ شود.':view===4?'روی هر ستون رنگی بزن تا هشت اقدامش باز شود. برای تغییر هدف، خانه‌ی وسط را بزن.':'روی هر خانه بزن تا بنویسی یا تیک بزنی. خانه‌ی وسط نام این ستون است.';
+ const bd=$('board');if(bd.dataset.v!==String(view)){bd.dataset.v=view;bd.classList.remove('anim');void bd.offsetWidth;bd.classList.add('anim')}
+ const blocks=view>=0?[view]:[0,1,2,3,4,5,6,7,8];
+ $('board').innerHTML=blocks.map(b=>`<div class="blk">${[0,1,2,3,4,5,6,7,8].map(c=>cellHTML(b,c)).join('')}</div>`).join('');
+ if(view>=0){$('zTitle').textContent=view===4?'هدف و هشت ستون':(S.p[view]||'ستون بی‌نام');$('zTitle').style.color=view===4?'var(--ink)':HUE[view]}
+ if(document.activeElement!==$('goal'))$('goal').value=S.goal;
+ $('bell').classList.toggle('on',S.rem.on&&remItems(S).length>0);const tb=$('topicBtn');tb.style.setProperty('--tc',tcol(S.topic));tb.lastElementChild.textContent=S.topic;
+ $('meta').textContent=(S.sample?'جدول نمونه · ':'')+'آخرین تغییر: '+when(S.updated);
+ const s=stats(S);
+ $('plist').innerHTML=RING.map(b=>{const d=RING.filter(c=>S.a[b][c]&&S.d[b][c]).length;
+  return `<div class="prow" style="--h:${HUE[b]}"><span class="dot"></span><button class="pname" data-z="${b}">${esc(S.p[b]||'ستون بی‌نام')}</button><span class="pcount">${fa(d)}/${fa(8)}</span><div class="bar"><i style="width:${d/8*100}%"></i></div></div>`}).join('');
+ $('tot').textContent=fa(s.pct)+'٪';
+ $('totTxt').innerHTML=`${fa(s.dn)} اقدام از ${fa(64)} انجام شده<br>${fa(s.filled)} خانه از ${fa(81)} پر شده`;
+}
+function snap(){undoStack.push(JSON.stringify(S));if(undoStack.length>30)undoStack.shift();$('undo').disabled=false}
+function changed(){touch();render()}
+
+/* suggestions */
+function bankFor(b){const t=S.p[b]||'';return BANK.find(x=>x.k.some(k=>t.includes(k)))||BANK[RING.indexOf(b)%8]}
+function bankActions(b,n){const u=new Set(S.a[b]);return bankFor(b).a.filter(x=>!u.has(x)).slice(0,n)}
+function bankPillars(n){const u=new Set(S.p);return BANK.map(x=>x.n).filter(x=>!u.has(x)).slice(0,n)}
+const clean=a=>(Array.isArray(a)?a:[]).map(x=>String(x??'').trim().slice(0,90)).filter(Boolean);
+async function askAI(prompt,tier){if(!ai)return null;try{return await ai.json(prompt,{modelTier:tier||'default'})}catch(e){if(e&&e.code==='not_granted'){ai=null;aiLabel()}else toast('دستیار در دسترس نبود؛ از بانک ایده استفاده شد');return null}}
+const ctxLine=()=>`هدف اصلی کاربر: «${S.goal||'(نامشخص)'}» (موضوع: ${S.topic}).`;
+async function fillAll(){
+ if(!S.goal.trim()){toast('اول هدف اصلی را بنویس');$('goal').focus();return}
+ const chart=S,btn=$('fillAll');btn.disabled=true;btn.textContent='در حال فکر کردن…';snap();let got=false;
+ if(ai){const r=await askAI(`تو مربی برنامه‌ریزی هستی و جدول ۹×۹ (ماندالا چارت) می‌سازی. ${ctxLine()}
+وضعیت فعلی ۸ ستون و اقدام‌هایشان (رشته‌ی خالی یعنی خانه‌ی خالی): ${JSON.stringify(RING.map(b=>({ستون:S.p[b],اقدام‌ها:RING.map(c=>S.a[b][c])})))}
+خانه‌های خالی را پر کن و خانه‌های پر را دقیقاً نگه دار. ستون‌ها ۸ حوزه‌ی متفاوت و کلیدی برای رسیدن به هدف باشند (حداکثر ۴ کلمه). هر اقدام کاری مشخص، عملی و قابل تیک زدن باشد (حداکثر ۸ کلمه، ترجیحاً با عدد یا تکرار مشخص) و مخصوص همان ستون و همین هدف. همه به فارسی.
+فقط JSON برگردان: {"pillars":[۸ رشته],"actions":[۸ آرایه‌ی ۸ رشته‌ای به ترتیب ستون‌ها]}`,'complex');
+  if(r&&Array.isArray(r.pillars)){const P=clean(r.pillars);RING.forEach((b,i)=>{if(!chart.p[b]&&P[i])chart.p[b]=P[i];const A=clean(r.actions&&r.actions[i]);let k=0;RING.forEach(c=>{if(!chart.a[b][c]){while(k<A.length&&chart.a[b].includes(A[k]))k++;if(A[k])chart.a[b][c]=A[k++]}})});got=true}}
+ btn.disabled=false;btn.textContent='پر کردن خانه‌های خالی';
+ if(!got&&chart===S){const P=bankPillars(8);RING.forEach(b=>{if(!S.p[b])S.p[b]=P.shift()||'';const A=bankActions(b,8);RING.forEach(c=>{if(!S.a[b][c]&&A.length)S.a[b][c]=A.shift()})})}
+ chart.sample=false;chart.updated=Date.now();save();render();toast(got?'خانه‌های خالی با پیشنهاد دستیار پر شد':'خانه‌های خالی از بانک ایده پر شد');
+}
+async function ideasFor(b,c){const k=kind(b,c),box=$('chips');box.innerHTML='<span class="pcount">در حال آوردن پیشنهاد…</span>';let list=null;
+ if(k==='pil'||k==='mid'){if(ai)list=clean(await askAI(`${ctxLine()} ستون‌های فعلی: ${JSON.stringify(RING.map(x=>S.p[x]).filter(Boolean))}. ۶ پیشنهاد متفاوت برای یک ستون (حوزه‌ی کلیدی) دیگر که برای رسیدن به هدف لازم است و تکراری نیست بده، هر کدام حداکثر ۴ کلمه، فارسی. فقط آرایه‌ی JSON از رشته‌ها.`,'quick'));if(!list||!list.length)list=bankPillars(6)}
+ else if(k==='act'){if(ai)list=clean(await askAI(`${ctxLine()} ستون: «${S.p[b]||'نامشخص'}». اقدام‌های موجود این ستون: ${JSON.stringify(S.a[b].filter(Boolean))}. ۶ اقدام مشخص، عملی و قابل تیک زدن دیگر برای این ستون بده که تکراری نباشد (هر کدام حداکثر ۸ کلمه، فارسی). فقط آرایه‌ی JSON از رشته‌ها.`,'quick'));if(!list||!list.length)list=bankActions(b,6)}
+ if(!cur||cur.b!==b||cur.c!==c)return;
+ box.innerHTML=list&&list.length?list.map(x=>`<button class="chip">${esc(x)}</button>`).join(''):'<span class="pcount">هدف را روشن، قابل اندازه‌گیری و با زمان مشخص بنویس.</span>'}
+
+/* sheets */
+function openSheet(b,c){cur={b,c};const k=kind(b,c),sh=$('sheet');sh.style.setProperty('--h',hueOf(b,c));
+ $('shT').textContent=k==='goal'?'هدف اصلی':k==='act'?'اقدام':'ستون (حوزه‌ی کلیدی)';
+ $('shC').textContent=k==='act'?`در ستون «${S.p[b]||'بی‌نام'}» برای هدف «${S.goal||'…'}»`:k==='goal'?'یک جمله‌ی روشن و قابل اندازه‌گیری.':`یکی از هشت حوزه‌ای که هدف «${S.goal||'…'}» به آن تکیه دارد.`;
+ $('ed').value=gt(S,b,c);$('doneRow').hidden=$('remRow').hidden=k!=='act';$('remChk').checked=S.rem.items.includes(b+'-'+c);$('done').checked=k==='act'&&S.d[b][c];
+ $('chips').innerHTML='';sh.classList.add('open');sh.setAttribute('aria-hidden','false');snap();
+ if(!gt(S,b,c)&&k!=='goal')ideasFor(b,c)}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>{s.classList.remove('open');s.setAttribute('aria-hidden','true')});
+ if(cur&&S&&undoStack[undoStack.length-1]===JSON.stringify(S)){undoStack.pop();$('undo').disabled=!undoStack.length}cur=null;render()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheets()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+function go(v){view=v;render();scrollTo({top:0,behavior:'smooth'})}
+$('board').addEventListener('click',e=>{const t=e.target.closest('.cell');if(!t)return;const b=+t.dataset.b,c=+t.dataset.c;
+ if(view<0){go(b);return}
+ if(view===4&&c!==4){go(c);if(!S.p[c])openSheet(c,4);return}
+ openSheet(b,c)});
+$('zUp').onclick=()=>go(4);
+$('ed').addEventListener('input',()=>{if(!cur)return;st(cur.b,cur.c,$('ed').value);if(!$('ed').value&&kind(cur.b,cur.c)==='act')S.d[cur.b][cur.c]=false;S.sample=false;changed()});
+$('done').addEventListener('change',()=>{if(!cur)return;S.d[cur.b][cur.c]=$('done').checked;changed();if($('done').checked)toast('آفرین! یک قدم جلوتر')});
+$('chips').addEventListener('click',e=>{const t=e.target.closest('.chip');if(!t||!cur)return;$('ed').value=t.textContent;st(cur.b,cur.c,t.textContent);S.sample=false;changed()});
+$('remChk').addEventListener('change',()=>{if(!cur)return;const k=cur.b+'-'+cur.c;S.rem.items=S.rem.items.filter(x=>x!==k);if($('remChk').checked){S.rem.items.push(k);if(!S.rem.on)S.rem.on=true;toast('به یادآور روزانه اضافه شد')}changed()});
+$('ideas').onclick=()=>cur&&ideasFor(cur.b,cur.c);
+$('clr').onclick=()=>{if(!cur)return;$('ed').value='';st(cur.b,cur.c,'');if(kind(cur.b,cur.c)==='act')S.d[cur.b][cur.c]=false;$('done').checked=false;changed()};
+
+$('goal').addEventListener('focus',()=>snap());
+$('goal').addEventListener('input',()=>{S.goal=$('goal').value;S.sample=false;changed()});
+$('fillAll').onclick=fillAll;
+$('undo').onclick=()=>{const u=undoStack.pop();if(u){const o=normChart(JSON.parse(u));Object.assign(S,o);changed();toast('برگشت به قبل')}$('undo').disabled=!undoStack.length};
+$('zoomOut').onclick=()=>go(view<0?4:-1);
+$('plist').addEventListener('click',e=>{const t=e.target.closest('[data-z]');if(t){view=+t.dataset.z;render();scrollTo({top:0,behavior:'smooth'})}});
+const step=d=>{view=RING[(RING.indexOf(view)+d+8)%8];render()};
+$('zNext').onclick=()=>step(1);$('zPrev').onclick=()=>step(-1);
+
+function openMenu(title,items,showNew){$('mT').textContent=title;$('newT').hidden=!showNew;
+ $('mList').innerHTML=items.map((it,i)=>`<button data-i="${i}" class="${it.cls||''}" style="--tc:${it.c||'transparent'}">${it.c?'<i></i>':''}${esc(it.t)}</button>`).join('');
+ $('mList').onclick=e=>{const b=e.target.closest('[data-i]');if(b){const it=items[+b.dataset.i];closeSheets();it.fn()}};
+ const m=$('msheet');m.style.setProperty('--h','#12343b');m.classList.add('open');m.setAttribute('aria-hidden','false')}
+function topicMenu(){openMenu('موضوع این جدول',topics().map(t=>({t,c:tcol(t),cls:t===S.topic?'sel':'',fn:()=>{S.topic=t;changed()}})),true)}
+$('topicBtn').onclick=topicMenu;
+$('addTopic').onclick=()=>{const t=$('newTopic').value.trim().slice(0,24);if(!t)return;if(!topics().includes(t))L.topics.push(t);$('newTopic').value='';if(S){S.topic=t;changed()}else save();closeSheets();toast('موضوع «'+t+'» اضافه شد')};
+$('more').onclick=()=>openMenu('گزینه‌ها',[
+ {t:S.pin?'برداشتن سنجاق':'سنجاق کردن بالای فهرست',fn:()=>{S.pin=!S.pin;changed()}},
+ {t:'یادآور روزانه',fn:openRem},
+ {t:'تغییر موضوع',fn:topicMenu},
+ {t:'ساخت کپی از این جدول',fn:()=>{const c=normChart(JSON.parse(JSON.stringify(S)));c.id=uid();c.created=c.updated=Date.now();c.pin=false;c.goal=(c.goal||'جدول')+' (کپی)';L.charts.push(c);save();openChart(c.id);toast('کپی ساخته شد')}},
+ {t:'برداشتن همه‌ی تیک‌ها (شروع دوباره)',fn:()=>{snap();S.d=grid(false);changed();toast('همه‌ی تیک‌ها برداشته شد','برگرد',()=>$('undo').click())}},
+ {t:'حذف این جدول',cls:'red',fn:delChart}],false);
+function delChart(){const c=S,i=L.charts.indexOf(c);L.charts.splice(i,1);save();S=null;location.hash='';showList();toast('جدول حذف شد','بازگردانی',()=>{L.charts.splice(i,0,c);save();renderList()})}
+
+/* reminders */
+function remListHTML(){const rows=RING.map(b=>{const acts=RING.filter(x=>S.a[b][x]);if(!acts.length)return'';return `<div style="--h:${HUE[b]}"><div class="rh"><i></i>${esc(S.p[b]||'ستون بی‌نام')}</div>${acts.map(x=>`<label class="chk"><input type="checkbox" data-k="${b}-${x}"${S.rem.items.includes(b+'-'+x)?' checked':''}> ${esc(S.a[b][x])}</label>`).join('')}</div>`}).join('');
+ return rows||'<p class="note">اول چند اقدام در جدول بنویس تا این‌جا قابل انتخاب شوند.</p>'}
+function openRem(){$('rOn').checked=S.rem.on;$('rTime').value=S.rem.time;$('rList').innerHTML=remListHTML();const m=$('rsheet');m.style.setProperty('--h','#d38a1f');m.classList.add('open');m.setAttribute('aria-hidden','false')}
+$('bell').onclick=()=>openRem();
+$('rOn').onchange=()=>{S.rem.on=$('rOn').checked;changed()};
+$('rTime').onchange=()=>{if(/^\d\d:\d\d$/.test($('rTime').value)){S.rem.time=$('rTime').value;changed()}};
+$('rList').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const k=i.dataset.k;S.rem.items=S.rem.items.filter(x=>x!==k);if(i.checked){S.rem.items.push(k);if(!S.rem.on){S.rem.on=true;$('rOn').checked=true}}changed()});
+const APP_LINK=(location.protocol==='https:'&&!(window.claude&&window.claude.use))?location.href.split('#')[0]:'https://claude.ai/artifact/Gqy8eLNrjZKsVFvC9TPuDb';
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function fold(line){const en=new TextEncoder();let out='',cur='',n=0;for(const ch of line){const l=en.encode(ch).length;if(n+l>72){out+=cur+'\r\n ';cur='';n=1}cur+=ch;n+=l}return out+cur}
+function buildICS(c){const it=remItems(c);const[h,m]=c.rem.time.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);const e=new Date(d.getTime()+15*60000);
+ const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
+ const title='یادآور: '+(c.goal||'جدول ۹×۹');const desc='کارهای امروز:\n'+it.map(k=>{const[b,x]=k.split('-').map(Number);return '• '+c.a[b][x]}).join('\n')+'\n\nباز کردن جدول: '+APP_LINK;
+ const L2=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mandala81//FA','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+c.id+'-'+Date.now().toString(36)+'@mandala81','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+f(d),'DTEND:'+f(e),'RRULE:FREQ=DAILY','SUMMARY:'+icsEsc(title),'DESCRIPTION:'+icsEsc(desc),'URL:'+APP_LINK,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+icsEsc(title),'END:VALARM','END:VEVENT','END:VCALENDAR'];
+ return L2.map(fold).join('\r\n')+'\r\n'}
+async function saveFile(name,data,type){try{if(dl){await dl.save({filename:name,data});return true}
+  const f=new File([data],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();return true}
+ catch(e){if(e&&e.name==='AbortError')return false;toast('ساخت فایل نشد');return false}}
+$('rCal').onclick=async()=>{if(!remItems(S).length){toast('اول حداقل یک کار برای یادآوری انتخاب کن');return}if(!S.rem.on){S.rem.on=true;$('rOn').checked=true;changed()}
+ if(await saveFile('mandala-reminder.ics',buildICS(S),'text/calendar'))toast('فایل تقویم آماده شد؛ بازش کن و Add All را بزن')};
+
+/* backup */
+const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('exp').onclick=async()=>{if(await saveFile('mandala-backup-'+stamp()+'.json',JSON.stringify(L),'application/json'))toast('فایل پشتیبان ساخته شد')};
+$('impB').onclick=()=>$('impF').click();
+function importText(txt){let r=null;try{r=normLib(JSON.parse(txt))}catch(e){}if(!r||!r.charts.length){toast('این پشتیبان معتبر نیست');return}
+ let n=0,u=0;r.charts.forEach(c=>{const i=L.charts.findIndex(x=>x.id===c.id);if(i<0){L.charts.push(c);n++}else if(c.updated>L.charts[i].updated){L.charts[i]=c;u++}});
+ r.topics.forEach(t=>{if(!L.topics.includes(t))L.topics.push(t)});save();renderList();toast(`${fa(n)} جدول تازه و ${fa(u)} به‌روزرسانی بازگردانی شد`)}
+$('impF').onchange=async()=>{const f=$('impF').files[0];if(f)importText(await f.text());$('impF').value=''};
+$('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bk').value);toast('کپی شد')}catch(e){$('bk').select();toast('متن انتخاب شد؛ خودت کپی کن')}};
+$('bkLoad').onclick=()=>importText($('bk').value);
+
+function aiLabel(){const e=$('aiState');e.classList.toggle('on',!!ai);e.lastElementChild.textContent=ai?'دستیار هوشمند فعال':'بانک ایده‌ی داخلی'}
+
+function start(hot){L=loadLib(hot);save();window.claude?.hot?.snapshot?.(()=>L);
+ if(location.hash.startsWith('#c-'))route();else showList();aiLabel();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+ if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{ai=s||null;aiLabel()}).catch(()=>{});window.claude.use('downloads').then(d=>{dl=d||null}).catch(()=>{})}
+ else if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
